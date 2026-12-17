@@ -2,8 +2,8 @@
 import Lenis from "lenis";
 import { state } from "./store";
 
-/** T5 flips this to false and calls tickScroll from the R3F useFrame loop. */
-export const useAutoRaf = true;
+/** Lenis is advanced by tickScroll from the R3F useFrame loop. */
+export const useAutoRaf = false;
 
 const SECTIONS = ["hero", "work", "manifesto", "contact"] as const;
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
@@ -29,7 +29,6 @@ const update = (): void => {
   const y = lenis?.scroll ?? scrollY;
   const max = document.documentElement.scrollHeight - innerHeight;
   state.progress = max > 0 ? clamp01(y / max) : 0;
-  state.velocity = lenis?.isScrolling ? lenis.velocity : 0;
   SECTIONS.forEach((id, i) => {
     const r = ranges[i];
     if (r) state.sectionProgress[id] = clamp01((y - r.start) / Math.max(1, r.end - r.start));
@@ -43,6 +42,8 @@ export const tickScroll = (timeMs: number): void => {
   const dt = last ? Math.min((timeMs - last) / 1000, 0.1) : 1 / 60;
   last = timeMs;
   update();
+  if (lenis.isScrolling) state.velocity = lenis.velocity;
+  else state.velocity = Math.abs(state.velocity) < 1e-3 ? 0 : state.velocity * Math.exp(-14 * dt);
   state.smoothProgress += (state.progress - state.smoothProgress) * (1 - Math.pow(1 - 0.025, dt * 60));
 };
 

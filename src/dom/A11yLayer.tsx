@@ -3,6 +3,7 @@ import type { MouseEvent } from "react";
 import { content as c } from "../content";
 import type { Mode } from "../core/capabilities";
 import { scrollToSection } from "../core/scroll";
+import { HitProxy } from "./HitProxy";
 import "./a11y.css";
 
 export function A11yLayer({ mode }: { mode: Mode }) {
@@ -23,7 +24,7 @@ export function A11yLayer({ mode }: { mode: Mode }) {
           <ul>
             {c.nav.map((n) => (
               <li key={n.target}>
-                <a href={`#${n.target}`} onClick={onNav(n.target)}>{n.label}</a>
+                <HitProxy id={`nav-${n.target}`} href={`#${n.target}`} onClick={onNav(n.target)}>{n.label}</HitProxy>
               </li>
             ))}
           </ul>
@@ -85,7 +86,7 @@ export function A11yLayer({ mode }: { mode: Mode }) {
           <div className="inner">
             <h2>{s.contact.heading}</h2>
             <p className="statement">{c.contact.lines.map((l) => <span key={l}>{l}</span>)}</p>
-            <a className="email" href={`mailto:${c.contact.email}`}>{c.contact.email}</a>
+            <HitProxy id="email" className="email" href={`mailto:${c.contact.email}`}>{c.contact.email}</HitProxy>
             <p className="meta">{c.contact.emailNote}</p>
           </div>
         </section>

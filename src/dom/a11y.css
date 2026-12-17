@@ -49,12 +49,27 @@ html.mode-gl #hero, html.mode-gl #manifesto, html.mode-gl #contact { height: 100
 html.mode-gl #work { height: 200vh; padding: 0; }
 html.mode-gl .a11y section { background: none; border: 0; }
 html.mode-gl .hero-null { display: none; }
-html.mode-gl .inner, html.mode-gl .site-header, html.mode-gl .site-footer {
+html.mode-gl .inner, html.mode-gl .site-footer {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
 }
-html.mode-gl .inner:focus-within, html.mode-gl .site-header:focus-within, html.mode-gl .site-footer:focus-within {
+html.mode-gl .inner:focus-within, html.mode-gl .site-footer:focus-within {
   width: auto; height: auto; margin: 0; padding: 8px 16px; overflow: visible; clip-path: none; background: var(--bg); z-index: 5; top: 0; left: 0; white-space: normal;
 }
 html.mode-gl .a11y section { position: relative; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* GL mode: the layer floats above the canvas without catching pointer events; only hit proxies do. */
+html.mode-gl .a11y { position: relative; z-index: 1; pointer-events: none; }
+html.mode-gl .skip { pointer-events: auto; }
+html.mode-gl .site-header { display: block; height: 0; padding: 0; border: 0; }
+html.mode-gl .site-header .brand, html.mode-gl .site-header a:not(.live) {
+  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+html.mode-gl .site-header ul { padding: 0; }
+html.mode-gl a.proxy.live {
+  position: fixed; left: 0; top: 0; display: block; margin: 0; padding: 0; overflow: visible; clip-path: none; white-space: nowrap;
+  color: transparent; pointer-events: auto; cursor: pointer; z-index: 2; text-decoration: none; background: none;
+}
+html.mode-gl a.proxy.live:hover { text-decoration: none; }
+html.mode-gl .stage { position: fixed; inset: 0; z-index: 0; }

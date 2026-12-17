@@ -1,7 +1,7 @@
 # Project state
 Level: 2 — Design & build
-Current task: T3–T4 GLText + hit proxies (with T5 stage)
-Next: T5–T9
+Current task: T7, T9–T13 + scene layout fixes
+Next: T14–T15
 Coder: sonnet (freecoder 401 invalid API key)
 
 ## Done
@@ -14,3 +14,4 @@ Coder: sonnet (freecoder 401 invalid API key)
 - troika-three-text reads ttf/otf/woff only (not woff2): GL fonts ship as .woff
 - No shadcn: no visible DOM UI outside the fallback page
 - T0–T2 scaffold, core, DOM layer (build ok, 77KB gz)
+- T3–T6, T8: stage, camera, GL text, hit proxies, glass ∅, hero (tests pass)

@@ -8,6 +8,11 @@ export const state = {
   pointer: { x: 0, y: 0 },
   pointerLerp: { x: 0, y: 0 },
   activeCard: 0,
+  sceneIndex: 0,
+  hover: {} as Record<string, boolean>,
+  introStarted: false,
+  introStartedAt: 0,
+  textPending: 0,
   sectionProgress: { hero: 0, work: 0, manifesto: 0, contact: 0 },
 };
 
@@ -31,3 +36,9 @@ export const setActiveCard = (i: number): void => {
 /** Selector must return a primitive (snapshot equality). */
 export const useStoreValue = <T extends string | number | boolean>(selector: (s: State) => T): T =>
   useSyncExternalStore(subscribe, () => selector(state));
+
+export const setSceneIndex = (i: number): void => {
+  if (state.sceneIndex === i) return;
+  state.sceneIndex = i;
+  notify();
+};
