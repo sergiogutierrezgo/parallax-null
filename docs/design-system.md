@@ -123,7 +123,7 @@ Two motion models, never mixed: scroll-bound (camera, arc, glass pose, lit parag
 Desktop DPR is capped at 2. Rendering pauses (`frameloop="never"`) when the tab is hidden. If FPS stays under 40 for 2 s, the tier drops: transmission samples 4, bloom off.
 
 ## 8. Accessibility contract (all-GL)
-- The DOM layer is the source of truth: `<header>`, `<nav>`, `<main>` with one `<section>` per scene, `<h1>Parallax Null</h1>`, an `<h2>` per scene, `<ol>` of works, `<a href="mailto:…">`.
+- The DOM layer is the source of truth: `<header>`, `<nav>`, `<main>` with one `<section>` per scene, `<h1>Parallax Null</h1>` for the hero, an `<h2>` per other scene (3), `<ol>` of works, `<a href="mailto:…">`.
 - The canvas is `aria-hidden="true"`. DOM text is visually hidden in GL mode (clip pattern), except hit proxies, which have real boxes positioned over their GL element with transparent text.
 - Focus: `:focus-visible` gives a 2 px accent outline with a 4 px offset on the proxy. The skip link is visible on focus.
 - Keyboard: Tab order is skip link → nav → work cards → email. ←/→ on a focused card moves the arc. Enter on a nav item scrolls to its scene.
@@ -147,7 +147,7 @@ Desktop DPR is capped at 2. Rendering pauses (`frameloop="never"`) when the tab 
 5. Every hit proxy's rect is within ±4 px of its GL element's projected rect, checked at 3 scroll positions.
 6. axe: 0 violations in GL mode and in fallback mode.
 7. With `prefers-reduced-motion: reduce`, there is no `<canvas>` in the DOM and all 6 projects and the email are visible.
-8. With JS disabled, the HTML contains the h1, the 4 h2s, the 6 project names and the email.
+8. With JS disabled, the HTML contains the h1, the 3 h2s, the 6 project names and the email.
 9. The loader finishes in ≤ 3 s on a cold load (desktop, fast 4G throttle) and in ≤ 0.6 s on a return visit.
 10. Desktop 1440×900 averages ≥ 55 fps over a 10 s scripted scroll.
 11. Lighthouse meets the targets in plan.md.
