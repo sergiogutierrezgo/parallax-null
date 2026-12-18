@@ -36,7 +36,15 @@ export function Loader() {
   const label = useRef("");
   const exitAt = useRef(0);
   const finished = useRef(false);
-  const returning = useRef(localStorage.getItem(KEY) !== null);
+  const returning = useRef(
+    (() => {
+      try {
+        return localStorage.getItem(KEY) !== null;
+      } catch {
+        return false; // storage blocked: treat as first visit
+      }
+    })(),
+  );
 
   useEffect(() => {
     lockScroll(true);
@@ -70,7 +78,11 @@ export function Loader() {
         exitAt.current = now;
         state.loaderMs = now - t0.current;
         state.loaderExitFrameMs = delta * 1000;
-        localStorage.setItem(KEY, "1");
+        try {
+          localStorage.setItem(KEY, "1");
+        } catch {
+          /* storage blocked: ignore */
+        }
         lockScroll(false);
         state.introStarted = true;
         state.introStartedAt = now;
