@@ -1,8 +1,8 @@
 # Project state
 Level: 3 — Visual QA
-Current task: impeccable audit + motion review + axe
+Current task: fixes M1–M5, L1, L3, L4 from docs/review.md
 Next: fixes from docs/review.md
-Coder: free
+Coder: sonnet (freecoder 401 invalid API key, still after key fix on 2026-12-18)
 
 ## Done
 - Brainstorming: fictional studio "Parallax Null", all-WebGL (AT-style), Vite + R3F, scroll by scenes, glass ∅ hero, English copy
