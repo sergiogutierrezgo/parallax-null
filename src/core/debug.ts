@@ -8,6 +8,9 @@ export interface PnDebug {
   camera: number[];
   state: typeof state;
   proxyRects: typeof proxyRects;
+  /** R3F frames rendered so far */
+  frames: number;
+  dpr: number;
 }
 
 declare global {
@@ -18,6 +21,6 @@ declare global {
 
 const enabled = import.meta.env.DEV || new URLSearchParams(location.search).has("debug");
 
-export const pn: PnDebug = { wordmarkWidth: 0, vw: 0, camera: [0, 0, 0], state, proxyRects };
+export const pn: PnDebug = { wordmarkWidth: 0, vw: 0, camera: [0, 0, 0], state, proxyRects, frames: 0, dpr: 0 };
 if (enabled) window.__pn = pn;
 export const debugEnabled = enabled;

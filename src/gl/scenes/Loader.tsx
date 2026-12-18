@@ -54,6 +54,7 @@ export function Loader() {
 
     if (!exitAt.current) {
       if (!compiled.current && state.sceneReady) {
+        state.sceneReadyMs = now - t0.current;
         gl.compile(scene, camera);
         compiled.current = true;
       }
@@ -66,6 +67,7 @@ export function Loader() {
         shown.current = 1;
         exitAt.current = now;
         state.loaderMs = now - t0.current;
+        state.loaderExitFrameMs = delta * 1000;
         localStorage.setItem(KEY, "1");
         lockScroll(false);
         state.introStarted = true;

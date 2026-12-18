@@ -7,13 +7,14 @@ import { setActiveCard, state, useStoreValue } from "../../core/store";
 import { clamp01, easeHover } from "../ease";
 import { GLText, type Reveal } from "../GLText";
 import { makeCardMaterial } from "../shaders/cardArt";
-import { ANCHORS } from "../stops";
+import { ANCHORS, workFade } from "../stops";
 import { useTypeScale } from "../typeScale";
 import { useHitProxy } from "../useHitProxy";
 
 const INFO: Reveal = { delay: 0, stagger: 40, rise: 0.1, duration: 0.6 };
 const LAST = content.works.length - 1;
 const HOVER_S = 0.35;
+const fade = (): number => workFade(state.smoothProgress);
 
 interface CardProps {
   index: number;
@@ -39,7 +40,11 @@ function Card({ index, material, w, h, angle, radius, arc, finePointer }: CardPr
     hover.current = clamp01(hover.current + (on ? dt : -dt) / HOVER_S);
     const e = easeHover(hover.current);
     const u = material.uniforms;
-    if (!u.uTime || !u.uBend || !u.uShift || !u.uDim) return;
+    if (!u.uTime || !u.uBend || !u.uShift || !u.uDim || !u.uFade) return;
+    const f = fade();
+    u.uFade.value = f;
+    // opaque while fully visible so the glass can still refract the cards
+    material.transparent = f < 1;
     u.uTime.value = clock.elapsedTime;
     u.uBend.value = 0.35 * e;
     u.uShift.value = 0.006 * e;
@@ -96,20 +101,20 @@ export function Work({ mobile, finePointer }: { mobile: boolean; finePointer: bo
       </group>
       {item && (
         <group key={active} position={[0, cardY - h / 2 - 0.3 * s, 0]}>
-          <GLText step="meta" lines={[item.index]} align="center" anchorY="top" reveal={INFO} start="mount" />
+          <GLText step="meta" lines={[item.index]} align="center" anchorY="top" reveal={INFO} start="mount" fade={fade} />
           <group position={[0, yTitle, 0]}>
-            <GLText step="title" lines={[item.title]} align="center" anchorY="top" reveal={INFO} start="mount" />
+            <GLText step="title" lines={[item.title]} align="center" anchorY="top" reveal={INFO} start="mount" fade={fade} />
           </group>
           <group position={[0, yDesc, 0]}>
-            <GLText step="body" lines={[item.description]} color="muted" align="center" anchorY="top" reveal={INFO} start="mount" />
+            <GLText step="body" lines={[item.description]} color="muted" align="center" anchorY="top" reveal={INFO} start="mount" fade={fade} />
           </group>
           <group position={[0, yTags, 0]}>
-            <GLText step="meta" lines={[item.tags]} align="center" anchorY="top" reveal={INFO} start="mount" />
+            <GLText step="meta" lines={[item.tags]} align="center" anchorY="top" reveal={INFO} start="mount" fade={fade} />
           </group>
         </group>
       )}
       <group position={[-vw / 2 + margin, -vh / 2 + margin, 0]}>
-        <GLText step="meta" lines={[content.workLabel]} anchorY="bottom" />
+        <GLText step="meta" lines={[content.workLabel]} anchorY="bottom" fade={fade} />
       </group>
     </group>
   );

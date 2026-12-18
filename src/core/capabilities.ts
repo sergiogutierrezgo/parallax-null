@@ -6,6 +6,8 @@ export interface Capabilities {
   reducedMotion: boolean;
   tier: "desktop" | "mobile";
   finePointer: boolean;
+  /** perf tier: mobile layout tier or 4 cores or fewer */
+  low: boolean;
 }
 export type Mode = "gl" | "fallback";
 
@@ -17,12 +19,16 @@ const hasWebgl2 = (): boolean => {
   }
 };
 
-export const detectCapabilities = (): Capabilities => ({
-  webgl2: hasWebgl2(),
-  reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
-  tier: innerWidth < 768 || matchMedia("(pointer: coarse)").matches ? "mobile" : "desktop",
-  finePointer: matchMedia("(pointer: fine)").matches,
-});
+export const detectCapabilities = (): Capabilities => {
+  const tier = innerWidth < 768 || matchMedia("(pointer: coarse)").matches ? "mobile" : "desktop";
+  return {
+    webgl2: hasWebgl2(),
+    reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+    tier,
+    finePointer: matchMedia("(pointer: fine)").matches,
+    low: tier === "mobile" || (navigator.hardwareConcurrency ?? 8) <= 4,
+  };
+};
 
 export const modeOf = (c: Capabilities): Mode => (c.webgl2 && !c.reducedMotion ? "gl" : "fallback");
 

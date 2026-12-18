@@ -7,7 +7,7 @@ import { state } from "../../core/store";
 import { clamp01, easeHover } from "../ease";
 import { GLText, type GLTextLayout, type Reveal } from "../GLText";
 import { ANCHORS } from "../stops";
-import { colors, useTypeScale } from "../typeScale";
+import { accentHdr, useTypeScale } from "../typeScale";
 import { useHitProxy } from "../useHitProxy";
 
 const STATEMENT: Reveal = { delay: 0, stagger: 85, rise: 0.3, duration: 0.9 };
@@ -46,14 +46,14 @@ export function Contact() {
   return (
     <group position={ANCHORS.contact}>
       <group position={[0, 0.12 * vh, 0]}>
-        <GLText step="display" lines={c.lines} align="center" reveal={STATEMENT} start={at} />
+        <GLText step="display" lines={c.lines} align="center" maxWidth={0.86 * vw} reveal={STATEMENT} start={at} />
       </group>
       <group position={[0, yEmail, 0]}>
         <GLText groupRef={emailRef} step="title" lines={EMAIL} color="accent" align="center" onLayout={(l) => setEmail((p) => same(p, l))} />
         {email && (
           <mesh ref={underline} position={[0, -email.fontSize * 0.6, 0]}>
             <planeGeometry args={[email.width, 0.002 * vh]} />
-            <meshBasicMaterial color={colors.accent} fog={false} depthWrite={false} toneMapped={false} />
+            <meshBasicMaterial color={accentHdr} fog={false} depthWrite={false} toneMapped={false} />
           </mesh>
         )}
       </group>

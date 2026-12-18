@@ -1,8 +1,10 @@
 // Fixed full-screen R3F canvas: one loop (Ticker), camera rig, environment, glass and the scenes.
+import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { ACESFilmicToneMapping, type PerspectiveCamera } from "three";
 import type { Capabilities } from "../core/capabilities";
+import { pn } from "../core/debug";
 import { tickPointer } from "../core/pointer";
 import { tickScroll } from "../core/scroll";
 import { setSceneIndex, state } from "../core/store";
@@ -19,6 +21,8 @@ import { Work } from "./scenes/Work";
 import { colors } from "./typeScale";
 import { syncProxies } from "./useHitProxy";
 
+const Effects = lazy(() => import("./Effects").then((m) => ({ default: m.Effects })));
+
 const SECTIONS = ["hero", "work", "manifesto", "contact"] as const;
 
 function Ticker() {
@@ -33,7 +37,11 @@ function Ticker() {
 
 /** Last subscriber: runs after every scene transform of the frame is final. */
 function ProxySync() {
-  useFrame(({ camera, size }) => syncProxies(camera as PerspectiveCamera, size.width, size.height));
+  useFrame(({ camera, size, gl }) => {
+    syncProxies(camera as PerspectiveCamera, size.width, size.height);
+    pn.frames++;
+    pn.dpr = gl.getPixelRatio();
+  });
   return null;
 }
 
@@ -53,11 +61,16 @@ export function Stage({ caps }: { caps: Capabilities }) {
     return () => document.removeEventListener("visibilitychange", on);
   }, []);
   const mobile = caps.tier === "mobile";
+  const low = caps.low;
+  const maxDpr = low ? 1.5 : 2;
+  const [dpr, setDpr] = useState(maxDpr);
+  // design-system §7: below 40 fps for ~2 s the tier drops (transmission samples 4, bloom off)
+  const [degraded, setDegraded] = useState(false);
   return (
     <div className="stage" aria-hidden="true">
       <Canvas
         frameloop={hidden ? "never" : "always"}
-        dpr={[1, mobile ? 1.5 : 2]}
+        dpr={dpr}
         camera={{ fov: 35, position: [0, 0, 10], near: 0.1, far: 60 }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
         onCreated={({ gl }) => {
@@ -67,12 +80,17 @@ export function Stage({ caps }: { caps: Capabilities }) {
       >
         <color attach="background" args={[colors.bg]} />
         <fog attach="fog" args={[colors.bg, 8, 22]} />
+        <PerformanceMonitor
+          bounds={() => [40, 200]}
+          onChange={({ factor }) => setDpr(Math.round((1 + (maxDpr - 1) * factor) * 100) / 100)}
+          onDecline={() => setDegraded(true)}
+        />
         <Ticker />
         <CameraRig finePointer={caps.finePointer} />
         <Suspense fallback={null}>
           <Environment />
-          <GlassNull mobile={mobile} finePointer={caps.finePointer} />
-          <Dust mobile={mobile} />
+          <GlassNull mobile={mobile} low={low || degraded} finePointer={caps.finePointer} />
+          <Dust mobile={low} />
           <Hero />
           <Work mobile={mobile} finePointer={caps.finePointer} />
           <Manifesto mobile={mobile} />
@@ -82,6 +100,9 @@ export function Stage({ caps }: { caps: Capabilities }) {
         </Suspense>
         <Suspense fallback={null}>
           <Loader />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Effects low={low} bloom={!degraded} />
         </Suspense>
         <ProxySync />
       </Canvas>

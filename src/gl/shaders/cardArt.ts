@@ -23,7 +23,7 @@ void main() {
 }`;
 
 const FRAG = `
-uniform float uTime; uniform int uVariant; uniform float uShift; uniform float uDim;
+uniform float uTime; uniform int uVariant; uniform float uShift; uniform float uDim; uniform float uFade;
 uniform vec3 uA; uniform vec3 uB;
 varying vec2 vUv;
 
@@ -93,7 +93,7 @@ void main() {
   vec2 e = min(vUv, 1.0 - vUv) * vec2(390.0, 488.0);
   float edge = 1.0 - smoothstep(0.8, 1.8, min(e.x, e.y));
   col = mix(col, vec3(0.933, 0.941, 0.965), edge * 0.3);
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(col, uFade);
 }`;
 
 export const makeCardMaterial = (variant: number): ShaderMaterial => {
@@ -107,6 +107,7 @@ export const makeCardMaterial = (variant: number): ShaderMaterial => {
       uBend: { value: 0 },
       uShift: { value: 0 },
       uDim: { value: 1 },
+      uFade: { value: 1 },
       uA: { value: new Color(a).convertLinearToSRGB() },
       uB: { value: new Color(b).convertLinearToSRGB() },
     },

@@ -5,14 +5,15 @@ import type { Group, MeshBasicMaterial } from "three";
 import { content } from "../../content";
 import { state, useStoreValue } from "../../core/store";
 import { CameraAttached } from "../CameraAttached";
-import { clamp01, easeOut } from "../ease";
+import { clamp01, easeOut, smoothstep } from "../ease";
 import { GLText, type GLTextLayout, type Reveal } from "../GLText";
-import { colors, useTypeScale } from "../typeScale";
+import { accentHdr, useTypeScale } from "../typeScale";
 import { useHitProxy } from "../useHitProxy";
 
 const NAV: Reveal = { delay: 150, stagger: 0, rise: 0.1, duration: 0.7 };
 const META: Reveal = { delay: 1150, stagger: 0, rise: 0, duration: 0.6 };
 const DOT_PX = 6;
+const hintFade = (): number => 1 - smoothstep((state.sectionProgress.contact - 0.5) / 0.15);
 
 function Item({ id, label, x, y, active, onLayout }: { id: string; label: string; x: number; y: number; active: boolean; onLayout: (l: GLTextLayout) => void }) {
   const ref = useRef<Group>(null);
@@ -80,11 +81,11 @@ export function Nav() {
       {index && (
         <mesh position={[R - index.width - fs * 1.1 - dotR, trY - index.height / 2, 0]} renderOrder={10}>
           <circleGeometry args={[dotR, 24]} />
-          <meshBasicMaterial ref={dot} color={colors.accent} transparent opacity={0} fog={false} depthTest={false} depthWrite={false} toneMapped={false} />
+          <meshBasicMaterial ref={dot} color={accentHdr} transparent opacity={0} fog={false} depthTest={false} depthWrite={false} toneMapped={false} />
         </mesh>
       )}
       <group position={[R, B, 0]}>
-        <GLText step="meta" lines={[m.br]} align="right" anchorY="bottom" reveal={META} hud />
+        <GLText step="meta" lines={[m.br]} align="right" anchorY="bottom" reveal={META} fade={hintFade} hud />
       </group>
     </CameraAttached>
   );

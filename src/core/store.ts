@@ -17,6 +17,8 @@ export const state = {
   textPending: 0,
   sceneReady: false,
   loaderMs: 0,
+  sceneReadyMs: 0,
+  loaderExitFrameMs: 0,
   sectionProgress: { hero: 0, work: 0, manifesto: 0, contact: 0 },
 };
 

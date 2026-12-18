@@ -62,6 +62,8 @@ interface Props {
   maxWidth?: number;
   /** screen-fixed text: ignore depth */
   hud?: boolean;
+  /** scroll-bound visibility multiplier 0..1, read every frame */
+  fade?: () => number;
   groupRef?: Ref<Group>;
   onLayout?: (l: GLTextLayout) => void;
 }
@@ -89,7 +91,7 @@ type TroikaMesh = Mesh & { fillOpacity: number; textRenderInfo?: { blockBounds: 
 
 const revealEnd = (r: Reveal, count: number): number => r.delay + r.stagger * count + r.duration * 1000;
 
-export function GLText({ lines, step, scale = 1, color, align = "left", anchorY = "middle", accentSuffix, fitWidth, reveal, start = "intro", opacity = 1, maxWidth, hud, groupRef, onLayout }: Props) {
+export function GLText({ lines, step, scale = 1, color, align = "left", anchorY = "middle", accentSuffix, fitWidth, reveal, start = "intro", opacity = 1, maxWidth, hud, fade, groupRef, onLayout }: Props) {
   const { s, vw, vh, margin } = useTypeScale();
   const height = useThree((st) => st.size.height);
   const readyAt = useRef(0);
@@ -193,14 +195,19 @@ export function GLText({ lines, step, scale = 1, color, align = "left", anchorY 
   useFrame(() => {
     if (!layout) return;
     const meshes = words.current;
-    if (!reveal) return;
+    if (!reveal && !fade) return;
     const now = performance.now();
     const base = startTime();
+    const f = fade ? fade() : 1;
     layout.tokens.forEach((tok, i) => {
       const mesh = meshes[i];
       if (!mesh) return;
+      if (!reveal) {
+        mesh.fillOpacity = f * opacity;
+        return;
+      }
       const p = base === null ? 0 : easeOut(clamp01((now - base - reveal.delay - tok.index * reveal.stagger) / (reveal.duration * 1000)));
-      mesh.fillOpacity = p * opacity;
+      mesh.fillOpacity = p * opacity * f;
       mesh.position.y = lineY(tok.line) - reveal.rise * s * (1 - p);
     });
   });

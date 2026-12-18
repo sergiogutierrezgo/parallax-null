@@ -1,7 +1,10 @@
 // Type scale and layout units derived from the R3F viewport at z = 0 (design-system §2, §3).
 import { useThree } from "@react-three/fiber";
+import { Color } from "three";
 
 export const colors = { ink: "#EEF0F6", muted: "#8A90A2", accent: "#D4FF3A", bg: "#05060A" } as const;
+/** Accent pushed above 1 so only accent shapes cross the bloom threshold. */
+export const accentHdr = new Color(colors.accent).multiplyScalar(2.2);
 export type ColorToken = "ink" | "muted" | "accent";
 
 export const CAMERA_FOV = 35;

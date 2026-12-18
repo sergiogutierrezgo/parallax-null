@@ -30,7 +30,7 @@ const poses = (mobile: boolean): Pose[] => [
   { x: 0, y: 0, z: -1, s: 1.25, tumble: 0 }, // contact
 ];
 
-export function GlassNull({ mobile, finePointer }: { mobile: boolean; finePointer: boolean }) {
+export function GlassNull({ mobile, low, finePointer }: { mobile: boolean; low: boolean; finePointer: boolean }) {
   const { vw, vh } = useTypeScale();
   const pose = useRef<Group>(null);
   const spin = useRef<Group>(null);
@@ -83,6 +83,7 @@ export function GlassNull({ mobile, finePointer }: { mobile: boolean; finePointe
         <mesh geometry={geometry}>
           <MeshTransmissionMaterial
             thickness={1.2}
+            envMapIntensity={low ? 3 : 1.8}
             roughness={0.05}
             ior={1.45}
             chromaticAberration={0.35}
@@ -90,8 +91,8 @@ export function GlassNull({ mobile, finePointer }: { mobile: boolean; finePointe
             distortion={0.25}
             distortionScale={0.4}
             temporalDistortion={0.08}
-            samples={mobile ? 4 : 8}
-            resolution={mobile ? 512 : 1024}
+            samples={low ? 4 : 8}
+            resolution={low ? 512 : 1024}
             backside={!mobile}
           />
         </mesh>

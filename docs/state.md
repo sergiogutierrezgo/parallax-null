@@ -1,7 +1,7 @@
 # Project state
 Level: 2 — Design & build
-Current task: T14 effects + T15 perf/mobile pass
-Next: Level 2 gate
+Current task: Level 2 gate (awaiting user approval)
+Next: Level 3 — Visual QA
 Coder: sonnet (freecoder 401 invalid API key)
 
 ## Done
@@ -16,3 +16,4 @@ Coder: sonnet (freecoder 401 invalid API key)
 - T0–T2 scaffold, core, DOM layer (build ok, 77KB gz)
 - T3–T6, T8: stage, camera, GL text, hit proxies, glass ∅, hero (tests pass)
 - T7, T9–T13: loader, dust, work arc (6 shader cards), manifesto, contact, nav; scene anchors (tests pass, 13/16, 3 desktop-only)
+- T14–T15: post stack (lazy Effects chunk), tiering, PerformanceMonitor, hidden-tab pause, visual fixes; initial JS 437.7 KB gzip (tests 17 pass, 3 skipped)

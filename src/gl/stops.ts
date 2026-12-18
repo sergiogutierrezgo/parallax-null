@@ -25,6 +25,9 @@ export const WINDOWS: Record<SceneId, readonly [number, number]> = {
   contact: [STOPS[4], STOPS[5]],
 };
 
+/** 0..1 visibility of the work scene's content: in just before the camera arrives, out right after it leaves. */
+export const workFade = (p: number): number => smoothstep((p - 0.14) / 0.08) * (1 - smoothstep((p - 0.58) / 0.05));
+
 /** Maps progress to a continuous keyframe index in [0, STOPS.length - 1], linear between stops. */
 export const stopIndex = (p: number): number => {
   const last = STOPS.length - 1;
