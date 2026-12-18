@@ -1,7 +1,7 @@
 # Project state
-Level: 4 — Validation
-Current task: Level 4 gate (awaiting user approval)
-Next: Level 5 — Security
+Level: 5 — Security audit
+Current task: security scanners
+Next: done
 Coder: sonnet (freecoder 401 invalid API key, still after key fix on 2026-12-18)
 
 ## Done
@@ -21,3 +21,4 @@ Coder: sonnet (freecoder 401 invalid API key, still after key fix on 2026-12-18)
 - Level 3: review in docs/review.md; M1–M5, L1, L3, L4 fixed; axe 0 violations; initial JS 438.5 KB gzip
 - Level 3 approved by user (2026-12-18)
 - Level 4: 35 tests pass (7 skipped); Lighthouse desktop 94\/100\/100\/100, mobile 79\/100\/100\/100; CLS 0; see docs\/test-report.md
+- Level 4 approved by user (2026-12-18)
