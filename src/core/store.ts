@@ -20,6 +20,8 @@ export const state = {
   sceneReadyMs: 0,
   loaderExitFrameMs: 0,
   sectionProgress: { hero: 0, work: 0, manifesto: 0, contact: 0 },
+  /** same windows, but from the smoothed progress the camera reads */
+  smoothSection: { hero: 0, work: 0, manifesto: 0, contact: 0 },
 };
 
 export type State = typeof state;

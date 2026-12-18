@@ -40,7 +40,7 @@ export function Manifesto({ mobile }: { mobile: boolean }) {
     const t = ref.current;
     if (!t) return;
     // `lit` counts quarter characters, so the range table is rebuilt only when it visibly changes
-    const f = clamp01((state.sectionProgress.manifesto - FROM) / (TO - FROM)) * n;
+    const f = clamp01((state.smoothSection.manifesto - FROM) / (TO - FROM)) * n;
     const q = Math.round(f * STEPS);
     if (q === lit.current) return;
     lit.current = q;

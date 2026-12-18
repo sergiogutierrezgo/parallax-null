@@ -1,5 +1,6 @@
 // Lenis smooth scroll (gl mode only) plus progress, velocity and per-scene progress (windows from STOPS) in the store.
 import Lenis from "lenis";
+import { easeOut } from "../gl/ease";
 import { SCENE_IDS, STOPS, WINDOWS } from "../gl/stops";
 import { state } from "./store";
 
@@ -7,7 +8,6 @@ import { state } from "./store";
 export const useAutoRaf = false;
 
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
-const outExpo = (t: number): number => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 /** Scroll target of each nav jump: the scene start. */
 const JUMP: Record<string, number> = { hero: 0, work: STOPS[1], manifesto: STOPS[3], contact: 1 };
 
@@ -37,12 +37,16 @@ export const tickScroll = (timeMs: number): void => {
   else state.velocity = Math.abs(state.velocity) < 1e-3 ? 0 : state.velocity * Math.exp(-14 * dt);
   state.velocityN = clamp01(Math.abs(state.velocity) / 50);
   state.smoothProgress += (state.progress - state.smoothProgress) * (1 - Math.pow(1 - 0.025, dt * 60));
+  SCENE_IDS.forEach((id) => {
+    const [a, b] = WINDOWS[id];
+    state.smoothSection[id] = clamp01((state.smoothProgress - a) / (b - a));
+  });
 };
 
 /** Scrolls so that global progress equals p (0..1). */
 export const scrollToProgress = (p: number): void => {
   const y = clamp01(p) * maxScroll();
-  if (lenis) lenis.scrollTo(y, { duration: 1.2, easing: outExpo });
+  if (lenis) lenis.scrollTo(y, { duration: 1.2, easing: easeOut });
   else scrollTo({ top: y });
 };
 

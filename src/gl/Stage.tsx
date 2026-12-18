@@ -29,7 +29,7 @@ function Ticker() {
   useFrame((_, delta) => {
     tickScroll(performance.now());
     tickPointer(Math.min(delta, 0.1));
-    const i = SECTIONS.findIndex((id) => state.sectionProgress[id] < 1);
+    const i = SECTIONS.findIndex((id) => state.smoothSection[id] < 1);
     setSceneIndex(i < 0 ? SECTIONS.length - 1 : i);
   }, -2);
   return null;

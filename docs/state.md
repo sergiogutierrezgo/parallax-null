@@ -1,7 +1,7 @@
 # Project state
 Level: 3 — Visual QA
-Current task: fixes M1–M5, L1, L3, L4 from docs/review.md
-Next: fixes from docs/review.md
+Current task: Level 3 gate (awaiting user approval)
+Next: Level 4 — Validation
 Coder: sonnet (freecoder 401 invalid API key, still after key fix on 2026-12-18)
 
 ## Done
@@ -18,3 +18,4 @@ Coder: sonnet (freecoder 401 invalid API key, still after key fix on 2026-12-18)
 - T7, T9–T13: loader, dust, work arc (6 shader cards), manifesto, contact, nav; scene anchors (tests pass, 13/16, 3 desktop-only)
 - T14–T15: post stack (lazy Effects chunk), tiering, PerformanceMonitor, hidden-tab pause, visual fixes; initial JS 437.7 KB gzip (tests 17 pass, 3 skipped)
 - Level 2 approved by user (2026-12-18)
+- Level 3: review in docs/review.md; M1–M5, L1, L3, L4 fixed; axe 0 violations; initial JS 438.5 KB gzip

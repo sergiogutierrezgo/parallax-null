@@ -204,10 +204,12 @@ export function GLText({ lines, step, scale = 1, color, align = "left", anchorY 
       if (!mesh) return;
       if (!reveal) {
         mesh.fillOpacity = f * opacity;
+        mesh.visible = mesh.fillOpacity > 0.002;
         return;
       }
       const p = base === null ? 0 : easeOut(clamp01((now - base - reveal.delay - tok.index * reveal.stagger) / (reveal.duration * 1000)));
       mesh.fillOpacity = p * opacity * f;
+      mesh.visible = mesh.fillOpacity > 0.002;
       mesh.position.y = lineY(tok.line) - reveal.rise * s * (1 - p);
     });
   });

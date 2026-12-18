@@ -5,15 +5,15 @@ import type { Group, Mesh } from "three";
 import { content } from "../../content";
 import { state } from "../../core/store";
 import { clamp01, easeHover } from "../ease";
+import { EmailRoll } from "../EmailRoll";
 import { GLText, type GLTextLayout, type Reveal } from "../GLText";
 import { ANCHORS } from "../stops";
 import { accentHdr, useTypeScale } from "../typeScale";
 import { useHitProxy } from "../useHitProxy";
 
 const STATEMENT: Reveal = { delay: 0, stagger: 85, rise: 0.3, duration: 0.9 };
-const ENTER = 0.3;
+const ENTER = 0.5;
 const NOTE = [content.contact.emailNote];
-const EMAIL = [content.contact.email];
 const WATERMARK = [content.contact.watermark];
 const same = (p: GLTextLayout | null, l: GLTextLayout): GLTextLayout => (p && p.width === l.width && p.height === l.height && p.fontSize === l.fontSize ? p : l);
 const HOVER_S = 0.35;
@@ -31,7 +31,7 @@ export function Contact() {
 
   useFrame((_, delta) => {
     // one-shot: never reset once the statement has been revealed
-    if (at === null && state.sectionProgress.contact > ENTER) setAt(performance.now());
+    if (at === null && state.smoothSection.contact > ENTER) setAt(performance.now());
     const dt = Math.min(delta, 0.1);
     hover.current = clamp01(hover.current + (state.hover.email ? dt : -dt) / HOVER_S);
     const u = underline.current;
@@ -49,7 +49,7 @@ export function Contact() {
         <GLText step="display" lines={c.lines} align="center" maxWidth={0.86 * vw} reveal={STATEMENT} start={at} />
       </group>
       <group position={[0, yEmail, 0]}>
-        <GLText groupRef={emailRef} step="title" lines={EMAIL} color="accent" align="center" onLayout={(l) => setEmail((p) => same(p, l))} />
+        <EmailRoll groupRef={emailRef} text={c.email} hoverId="email" onLayout={(l) => setEmail((p) => same(p, l))} />
         {email && (
           <mesh ref={underline} position={[0, -email.fontSize * 0.6, 0]}>
             <planeGeometry args={[email.width, 0.002 * vh]} />

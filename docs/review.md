@@ -31,4 +31,5 @@ None.
 | L6 | Manifesto unlit text at ink 20% is very dark (~#333); by spec | keep; revisit only if user finds it illegible |
 
 ## Status
-Open: M1–M5, L1, L3–L4. L2 accepted, L5/L6 for real-device check.
+Fixed (2026-12-18): M1–M5, L1, L3, L4 — verified with frame sequences (scratchpad l3fix: work→manifesto transit clean, card change always shows info, email roll clipped and reversible, fallback period inline) and the full suite (22 passed, 4 skipped). Scroll hint fade also moved to smoothed progress.
+Open: none high/medium. L2 accepted deviation. L5, L6 need a real-device look (Level 4).

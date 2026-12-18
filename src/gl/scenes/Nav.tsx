@@ -13,7 +13,7 @@ import { useHitProxy } from "../useHitProxy";
 const NAV: Reveal = { delay: 150, stagger: 0, rise: 0.1, duration: 0.7 };
 const META: Reveal = { delay: 1150, stagger: 0, rise: 0, duration: 0.6 };
 const DOT_PX = 6;
-const hintFade = (): number => 1 - smoothstep((state.sectionProgress.contact - 0.5) / 0.15);
+const hintFade = (): number => 1 - smoothstep((state.smoothSection.contact - 0.5) / 0.15);
 
 function Item({ id, label, x, y, active, onLayout }: { id: string; label: string; x: number; y: number; active: boolean; onLayout: (l: GLTextLayout) => void }) {
   const ref = useRef<Group>(null);

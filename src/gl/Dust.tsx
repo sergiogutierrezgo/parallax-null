@@ -17,7 +17,7 @@ const LAYERS = [
 
 const VERT = `
 attribute float aSize; attribute float aAlpha; attribute float aPar;
-uniform float uDrift; uniform vec2 uPointer; uniform vec2 uY; uniform float uScale; uniform float uIntro;
+uniform float uDrift; uniform vec2 uPointer; uniform vec2 uY; uniform float uScale; uniform float uIntro; uniform float uNearMax;
 varying float vAlpha;
 void main() {
   vec3 p = position;
@@ -25,7 +25,8 @@ void main() {
   p.xy += uPointer * aPar;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = max(1.0, aSize * uScale / -mv.z);
+  float px = max(1.0, aSize * uScale / -mv.z);
+  gl_PointSize = aPar > 0.0 ? min(px, uNearMax) : px;
   vAlpha = aAlpha * uIntro;
 }`;
 const FRAG = `
@@ -59,7 +60,7 @@ export function Dust({ mobile }: { mobile: boolean }) {
       for (let k = 0; k < count; k++, n++) {
         pos.set([X[0] + r() * (X[1] - X[0]), Y[0] + r() * (Y[1] - Y[0]), l.z + (r() - 0.5)], n * 3);
         size[n] = l.size * (0.6 + r() * 0.8);
-        alpha[n] = 0.15 + r() * 0.25;
+        alpha[n] = Math.min(0.15 + r() * 0.25, l.par > 0 ? 0.25 : 1);
         par[n] = l.par;
       }
     });
@@ -73,7 +74,7 @@ export function Dust({ mobile }: { mobile: boolean }) {
       fragmentShader: FRAG,
       transparent: true,
       depthWrite: false,
-      uniforms: { uDrift: { value: 0 }, uPointer: { value: [0, 0] }, uY: { value: Y }, uScale: { value: 1 }, uIntro: { value: 0 } },
+      uniforms: { uDrift: { value: 0 }, uPointer: { value: [0, 0] }, uY: { value: Y }, uScale: { value: 1 }, uIntro: { value: 0 }, uNearMax: { value: 6 } },
     });
     return { geometry: g, material: m };
   }, [mobile, total]);
@@ -93,10 +94,12 @@ export function Dust({ mobile }: { mobile: boolean }) {
 
   useFrame((_, delta) => {
     const u = material.uniforms;
-    if (!u.uDrift || !u.uPointer || !u.uScale || !u.uIntro) return;
+    if (!u.uDrift || !u.uPointer || !u.uScale || !u.uIntro || !u.uNearMax) return;
     u.uDrift.value += Math.min(delta, 0.1) * 0.02 * (1 + 3 * state.velocityN);
     u.uPointer.value = [state.pointerLerp.x * 0.1 * vw, state.pointerLerp.y * 0.1 * vw];
     u.uScale.value = (height * dpr) / (2 * Math.tan((CAMERA_FOV * Math.PI) / 360));
+    // near bokeh never exceeds ~6 css px so it cannot read as a blob
+    u.uNearMax.value = 6 * dpr;
     u.uIntro.value = state.introStarted ? easeOut(clamp01((performance.now() - state.introStartedAt) / 1400)) : 0;
   });
 
