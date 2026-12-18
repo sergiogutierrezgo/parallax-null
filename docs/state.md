@@ -1,7 +1,7 @@
 # Project state
 Level: 2 — Design & build
-Current task: T7, T9–T13 + scene layout fixes
-Next: T14–T15
+Current task: T14 effects + T15 perf/mobile pass
+Next: Level 2 gate
 Coder: sonnet (freecoder 401 invalid API key)
 
 ## Done
@@ -15,3 +15,4 @@ Coder: sonnet (freecoder 401 invalid API key)
 - No shadcn: no visible DOM UI outside the fallback page
 - T0–T2 scaffold, core, DOM layer (build ok, 77KB gz)
 - T3–T6, T8: stage, camera, GL text, hit proxies, glass ∅, hero (tests pass)
+- T7, T9–T13: loader, dust, work arc (6 shader cards), manifesto, contact, nav; scene anchors (tests pass, 13/16, 3 desktop-only)

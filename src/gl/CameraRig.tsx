@@ -1,20 +1,24 @@
-// Camera on a CatmullRom path driven by smoothed scroll progress, plus fine-pointer parallax.
+// Camera on a CatmullRom path through the scene keyframes (anchor + (0,0,10)), driven by smoothed scroll, plus fine-pointer parallax.
 import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { CatmullRomCurve3, Vector3 } from "three";
 import { pn } from "../core/debug";
 import { state } from "../core/store";
-import { STOPS, stopIndex } from "./stops";
-import { useTypeScale } from "./typeScale";
+import { smoothstep } from "./ease";
+import { ANCHORS, poseAt, SCENE_IDS, STOPS, stopIndex } from "./stops";
+import { CAMERA_Z, useTypeScale } from "./typeScale";
 
-const v = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z);
+const KEYS = SCENE_IDS.map((id) => ANCHORS[id]);
+/** Curve parameter (in keyframe units) at each stop: the work stops share a keyframe, as do the manifesto stops. */
+const U = [0, 1, 1, 2, 2, 3];
+const DOLLY = 1.4;
 
 export function CameraRig({ finePointer }: { finePointer: boolean }) {
   const { vw, vh } = useTypeScale();
   const { path, look } = useMemo(
     () => ({
-      path: new CatmullRomCurve3([v(0, 0, 10), v(1.2, 0.15, 6.5), v(2.2, 0.2, 6), v(-1.4, -0.1, 9), v(0, 0, 8.5)]),
-      look: new CatmullRomCurve3([v(0, 0, 0), v(0, 0, -2), v(0.4, 0, -2), v(-0.6, 0, 0), v(0, 0, 0)]),
+      path: new CatmullRomCurve3(KEYS.map(([x, y, z]) => new Vector3(x, y, z + CAMERA_Z))),
+      look: new CatmullRomCurve3(KEYS.map(([x, y, z]) => new Vector3(x, y, z))),
     }),
     [],
   );
@@ -22,9 +26,13 @@ export function CameraRig({ finePointer }: { finePointer: boolean }) {
   const target = useMemo(() => new Vector3(), []);
 
   useFrame(({ camera }) => {
-    const t = stopIndex(state.smoothProgress) / (STOPS.length - 1);
+    const p = state.smoothProgress;
+    const t = poseAt(p, U) / (KEYS.length - 1);
     path.getPoint(t, pos);
     look.getPoint(t, target);
+    const k = stopIndex(p);
+    const i = Math.min(Math.floor(k), STOPS.length - 2);
+    if (U[i] !== U[i + 1]) pos.z += Math.sin(Math.PI * smoothstep(k - i)) * DOLLY;
     if (finePointer) {
       pos.x += state.pointerLerp.x * 0.08 * vw;
       pos.y += state.pointerLerp.y * 0.05 * vh;
@@ -34,5 +42,5 @@ export function CameraRig({ finePointer }: { finePointer: boolean }) {
     pn.camera = [pos.x, pos.y, pos.z];
   }, -1);
 
-  return <group name="work-arc" position={[0, 0, -2]} />;
+  return null;
 }

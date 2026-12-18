@@ -26,3 +26,6 @@ const bezier = (x1: number, y1: number, x2: number, y2: number) => {
 
 /** cubic-bezier(0.16, 1, 0.3, 1) */
 export const easeOut = bezier(0.16, 1, 0.3, 1);
+
+/** cubic-bezier(0.2, 0.8, 0.2, 1) */
+export const easeHover = bezier(0.2, 0.8, 0.2, 1);

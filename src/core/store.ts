@@ -5,6 +5,8 @@ export const state = {
   progress: 0,
   smoothProgress: 0,
   velocity: 0,
+  /** |velocity| normalized to 0..1 */
+  velocityN: 0,
   pointer: { x: 0, y: 0 },
   pointerLerp: { x: 0, y: 0 },
   activeCard: 0,
@@ -13,6 +15,8 @@ export const state = {
   introStarted: false,
   introStartedAt: 0,
   textPending: 0,
+  sceneReady: false,
+  loaderMs: 0,
   sectionProgress: { hero: 0, work: 0, manifesto: 0, contact: 0 },
 };
 

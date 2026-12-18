@@ -1,8 +1,29 @@
-// Scroll-progress stops shared by the camera path and the glass pose (scene anchors on the 400vh travel).
+// Scroll-progress stops shared by camera path, glass pose and scene windows, plus the world anchor of each scene.
 import { smoothstep } from "./ease";
 
-// hero 0, work start .25, work end .6 (arc drift), manifesto .75, contact 1
-export const STOPS = [0, 0.25, 0.6, 0.75, 1] as const;
+/** hero, work start, work end (arc done), manifesto start, manifesto end (lit), contact. Travel happens between scenes. */
+export const STOPS = [0, 0.22, 0.58, 0.7, 0.9, 1] as const;
+
+export type SceneId = "hero" | "work" | "manifesto" | "contact";
+export const SCENE_IDS: readonly SceneId[] = ["hero", "work", "manifesto", "contact"];
+
+/** World position of each scene; the camera keyframe is the anchor + (0, 0, 10). */
+export const ANCHORS: Record<SceneId, readonly [number, number, number]> = {
+  hero: [0, 0, 0],
+  work: [0, -14, -4],
+  manifesto: [-10, -26, -2],
+  contact: [0, -40, 0],
+};
+/** Scene each stop belongs to. */
+export const STOP_SCENE: readonly SceneId[] = ["hero", "work", "work", "manifesto", "manifesto", "contact"];
+
+/** Progress window in which each scene's own progress runs 0..1. */
+export const WINDOWS: Record<SceneId, readonly [number, number]> = {
+  hero: [STOPS[0], STOPS[1]],
+  work: [STOPS[1], STOPS[2]],
+  manifesto: [STOPS[3], STOPS[4]],
+  contact: [STOPS[4], STOPS[5]],
+};
 
 /** Maps progress to a continuous keyframe index in [0, STOPS.length - 1], linear between stops. */
 export const stopIndex = (p: number): number => {

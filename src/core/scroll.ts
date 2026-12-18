@@ -1,37 +1,28 @@
-// Lenis smooth scroll (gl mode only) plus progress, velocity and per-section progress in the store.
+// Lenis smooth scroll (gl mode only) plus progress, velocity and per-scene progress (windows from STOPS) in the store.
 import Lenis from "lenis";
+import { SCENE_IDS, STOPS, WINDOWS } from "../gl/stops";
 import { state } from "./store";
 
 /** Lenis is advanced by tickScroll from the R3F useFrame loop. */
 export const useAutoRaf = false;
 
-const SECTIONS = ["hero", "work", "manifesto", "contact"] as const;
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 const outExpo = (t: number): number => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+/** Scroll target of each nav jump: the scene start. */
+const JUMP: Record<string, number> = { hero: 0, work: STOPS[1], manifesto: STOPS[3], contact: 1 };
 
 let lenis: Lenis | null = null;
 let last = 0;
-let ranges: { start: number; end: number }[] = [];
 
-const measure = (): void => {
-  const vh = innerHeight;
-  const max = document.documentElement.scrollHeight - vh;
-  ranges = SECTIONS.map((id) => {
-    const el = document.getElementById(id);
-    if (!el) return { start: 0, end: 1 };
-    const end = Math.min(el.offsetTop + el.offsetHeight, max);
-    // the last section starts at max scroll, so its range is the final viewport of travel
-    return { start: end > el.offsetTop ? el.offsetTop : el.offsetTop - vh, end };
-  });
-};
+const maxScroll = (): number => document.documentElement.scrollHeight - innerHeight;
 
 const update = (): void => {
   const y = lenis?.scroll ?? scrollY;
-  const max = document.documentElement.scrollHeight - innerHeight;
+  const max = maxScroll();
   state.progress = max > 0 ? clamp01(y / max) : 0;
-  SECTIONS.forEach((id, i) => {
-    const r = ranges[i];
-    if (r) state.sectionProgress[id] = clamp01((y - r.start) / Math.max(1, r.end - r.start));
+  SCENE_IDS.forEach((id) => {
+    const [a, b] = WINDOWS[id];
+    state.sectionProgress[id] = clamp01((state.progress - a) / (b - a));
   });
 };
 
@@ -44,28 +35,38 @@ export const tickScroll = (timeMs: number): void => {
   update();
   if (lenis.isScrolling) state.velocity = lenis.velocity;
   else state.velocity = Math.abs(state.velocity) < 1e-3 ? 0 : state.velocity * Math.exp(-14 * dt);
+  state.velocityN = clamp01(Math.abs(state.velocity) / 50);
   state.smoothProgress += (state.progress - state.smoothProgress) * (1 - Math.pow(1 - 0.025, dt * 60));
 };
 
-export const scrollToSection = (id: string): void => {
-  const el = document.getElementById(id);
-  if (!el) return;
-  if (lenis) lenis.scrollTo(el, { duration: 1.2, easing: outExpo });
-  else el.scrollIntoView();
+/** Scrolls so that global progress equals p (0..1). */
+export const scrollToProgress = (p: number): void => {
+  const y = clamp01(p) * maxScroll();
+  if (lenis) lenis.scrollTo(y, { duration: 1.2, easing: outExpo });
+  else scrollTo({ top: y });
+};
+
+/** Scrolls so that work card i (0..5) is centered. */
+export const scrollToCard = (i: number): void => {
+  const [a, b] = WINDOWS.work;
+  scrollToProgress(a + ((b - a) * i) / 5);
+};
+
+export const scrollToSection = (id: string): void => scrollToProgress(JUMP[id] ?? 0);
+
+/** Locks or releases user scrolling (the loader holds it). */
+export const lockScroll = (locked: boolean): void => {
+  if (locked) lenis?.stop();
+  else lenis?.start();
 };
 
 export const initScroll = (): (() => void) => {
   lenis = new Lenis({ lerp: 0.1, autoRaf: useAutoRaf });
-  measure();
   update();
   lenis.on("scroll", update);
-  const onResize = (): void => {
-    measure();
-    update();
-  };
-  addEventListener("resize", onResize);
+  addEventListener("resize", update);
   return () => {
-    removeEventListener("resize", onResize);
+    removeEventListener("resize", update);
     lenis?.destroy();
     lenis = null;
     last = 0;

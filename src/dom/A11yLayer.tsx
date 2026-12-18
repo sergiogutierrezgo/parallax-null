@@ -1,8 +1,8 @@
 // Semantic DOM layer: SEO, screen-reader content, scroll height and the styled fallback page.
-import type { MouseEvent } from "react";
+import type { KeyboardEvent, MouseEvent } from "react";
 import { content as c } from "../content";
 import type { Mode } from "../core/capabilities";
-import { scrollToSection } from "../core/scroll";
+import { scrollToCard, scrollToSection } from "../core/scroll";
 import { HitProxy } from "./HitProxy";
 import "./a11y.css";
 
@@ -15,11 +15,17 @@ export function A11yLayer({ mode }: { mode: Mode }) {
     e.preventDefault();
     scrollToSection(target);
   };
+  const onCardKey = (i: number) => (e: KeyboardEvent<HTMLElement>) => {
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    e.currentTarget.closest("ol")?.querySelectorAll("button")[Math.min(c.works.length - 1, Math.max(0, i + step))]?.focus();
+  };
   return (
     <div className="a11y">
       <a className="skip" href="#main">{c.skipLabel}</a>
       <header className="site-header">
-        <span className="brand">{c.brand}</span>
+        <HitProxy id="brand" className="brand" href="#hero" onClick={onNav("hero")}>{c.brand}</HitProxy>
         <nav aria-label={c.navLabel}>
           <ul>
             {c.nav.map((n) => (
@@ -62,14 +68,22 @@ export function A11yLayer({ mode }: { mode: Mode }) {
             <h2>{s.work.heading}</h2>
             <p className="meta">{c.workLabel}</p>
             <ol className="works">
-              {c.works.map((w) => (
-                <li key={w.index}>
-                  <span className="idx">{w.index}</span>
-                  <h3>{w.title}</h3>
-                  <p>{w.description}</p>
-                  <p className="meta">{w.tags}</p>
-                </li>
-              ))}
+              {c.works.map((w, i) =>
+                mode === "gl" ? (
+                  <li key={w.index}>
+                    <HitProxy id={`card-${i}`} className="card" label={`${w.title} — ${w.description}`} onFocus={() => scrollToCard(i)} onClick={() => scrollToCard(i)} onKeyDown={onCardKey(i)}>
+                      {w.title}
+                    </HitProxy>
+                  </li>
+                ) : (
+                  <li key={w.index}>
+                    <span className="idx">{w.index}</span>
+                    <h3>{w.title}</h3>
+                    <p>{w.description}</p>
+                    <p className="meta">{w.tags}</p>
+                  </li>
+                ),
+              )}
             </ol>
           </div>
         </section>
@@ -86,7 +100,7 @@ export function A11yLayer({ mode }: { mode: Mode }) {
           <div className="inner">
             <h2>{s.contact.heading}</h2>
             <p className="statement">{c.contact.lines.map((l) => <span key={l}>{l}</span>)}</p>
-            <HitProxy id="email" className="email" href={`mailto:${c.contact.email}`}>{c.contact.email}</HitProxy>
+            <HitProxy id="email" className="email" href={`mailto:${c.contact.email}`} onFocus={() => mode === "gl" && scrollToSection("contact")}>{c.contact.email}</HitProxy>
             <p className="meta">{c.contact.emailNote}</p>
           </div>
         </section>

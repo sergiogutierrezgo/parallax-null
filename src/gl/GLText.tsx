@@ -1,6 +1,6 @@
 // Token-based troika text: per-word layout from measured caret positions, one-shot word-split reveal, width fitting.
 import { Text } from "@react-three/drei";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
 import { Box3, Vector3, type Group, type Mesh } from "three";
 import { state } from "../core/store";
@@ -54,6 +54,12 @@ interface Props {
   /** wordmark: scale the font so the widest line is this wide (world units) */
   fitWidth?: number;
   reveal?: Reveal;
+  /** when the reveal starts: "intro" (default), "mount" (first layout), a performance.now() time, or null (not yet) */
+  start?: "intro" | "mount" | number | null;
+  /** final opacity multiplier */
+  opacity?: number;
+  /** cap on the widest line (world units); defaults to the viewport minus margins, ignored with fitWidth */
+  maxWidth?: number;
   /** screen-fixed text: ignore depth */
   hud?: boolean;
   groupRef?: Ref<Group>;
@@ -83,8 +89,10 @@ type TroikaMesh = Mesh & { fillOpacity: number; textRenderInfo?: { blockBounds: 
 
 const revealEnd = (r: Reveal, count: number): number => r.delay + r.stagger * count + r.duration * 1000;
 
-export function GLText({ lines, step, scale = 1, color, align = "left", anchorY = "middle", accentSuffix, fitWidth, reveal, hud, groupRef, onLayout }: Props) {
-  const { s } = useTypeScale();
+export function GLText({ lines, step, scale = 1, color, align = "left", anchorY = "middle", accentSuffix, fitWidth, reveal, start = "intro", opacity = 1, maxWidth, hud, groupRef, onLayout }: Props) {
+  const { s, vw, vh, margin } = useTypeScale();
+  const height = useThree((st) => st.size.height);
+  const readyAt = useRef(0);
   const cfg = STEPS[step];
   const texts = useMemo(
     () => lines.map((l, i) => (cfg.upper ? l.toUpperCase() : l) + (accentSuffix && i === lines.length - 1 ? accentSuffix : "")),
@@ -123,8 +131,11 @@ export function GLText({ lines, step, scale = 1, color, align = "left", anchorY 
   const layout = useMemo<Layout | null>(() => {
     if (!complete) return last.current;
     const widths = texts.map((t) => meas.current.get(t)?.width ?? 0);
-    const base = fitWidth ? fitWidth / Math.max(...widths, 1e-6) : cfg.size * s;
-    const fs = base * scale;
+    const widest = Math.max(...widths, 1e-6);
+    // body and meta never drop below a legible pixel size
+    const floor = step === "body" ? 13 : step === "meta" ? 10 : 0;
+    const base = fitWidth ? fitWidth / widest : Math.max(cfg.size * s * scale, (floor * vh) / height);
+    const fs = fitWidth ? base : Math.min(base, (maxWidth ?? vw - 2 * margin) / widest);
     const tokens: Token[] = [];
     let index = 0;
     texts.forEach((t, line) => {
@@ -147,7 +158,7 @@ export function GLText({ lines, step, scale = 1, color, align = "left", anchorY 
     const next = { tokens, widths, fs };
     last.current = next;
     return next;
-  }, [complete, tick, texts, fitWidth, cfg.size, s, scale, accentSuffix]);
+  }, [complete, tick, texts, fitWidth, cfg.size, s, scale, accentSuffix, step, vh, height, vw, margin, maxWidth]);
 
   const lh = cfg.lh * (layout?.fs ?? 0);
   const n = lines.length;
@@ -161,6 +172,7 @@ export function GLText({ lines, step, scale = 1, color, align = "left", anchorY 
     if (!layout) return;
     if (!ready.current) {
       ready.current = true;
+      readyAt.current = performance.now();
       state.textPending--;
     }
     const w = Math.max(...layout.widths) * layout.fs;
@@ -172,21 +184,29 @@ export function GLText({ lines, step, scale = 1, color, align = "left", anchorY 
     onLayoutRef.current?.({ width: w, height: h, fontSize: layout.fs });
   }, [layout, n, lh, align, anchorY]);
 
+  const startTime = (): number | null => {
+    if (start === "intro") return state.introStarted ? state.introStartedAt : null;
+    if (start === "mount") return readyAt.current || null;
+    return start;
+  };
+
   useFrame(() => {
     if (!layout) return;
     const meshes = words.current;
     if (!reveal) return;
     const now = performance.now();
+    const base = startTime();
     layout.tokens.forEach((tok, i) => {
       const mesh = meshes[i];
       if (!mesh) return;
-      const p = state.introStarted ? easeOut(clamp01((now - state.introStartedAt - reveal.delay - tok.index * reveal.stagger) / (reveal.duration * 1000))) : 0;
-      mesh.fillOpacity = p;
+      const p = base === null ? 0 : easeOut(clamp01((now - base - reveal.delay - tok.index * reveal.stagger) / (reveal.duration * 1000)));
+      mesh.fillOpacity = p * opacity;
       mesh.position.y = lineY(tok.line) - reveal.rise * s * (1 - p);
     });
   });
 
-  const done = !reveal || (state.introStarted && performance.now() - state.introStartedAt > revealEnd(reveal, layout?.tokens.length ?? 0));
+  const base = startTime();
+  const done = !reveal || (base !== null && performance.now() - base > revealEnd(reveal, layout?.tokens.length ?? 0));
 
   return (
     <group ref={(g) => {
@@ -212,7 +232,7 @@ export function GLText({ lines, step, scale = 1, color, align = "left", anchorY 
           anchorX="left"
           anchorY="middle"
           color={tok.accent ? colors.accent : colors[color ?? (step === "meta" ? "muted" : "ink")]}
-          fillOpacity={done ? 1 : 0}
+          fillOpacity={done ? opacity : 0}
           position={[lineX(tok.line) + tok.x * layout.fs, lineY(tok.line), 0]}
           renderOrder={hud ? 10 : 2}
         >

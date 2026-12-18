@@ -9,7 +9,13 @@ import { setSceneIndex, state } from "../core/store";
 import { CameraRig } from "./CameraRig";
 import { Environment } from "./Environment";
 import { GlassNull } from "./GlassNull";
+import { Dust } from "./Dust";
+import { Contact } from "./scenes/Contact";
 import { Hero } from "./scenes/Hero";
+import { Loader } from "./scenes/Loader";
+import { Manifesto } from "./scenes/Manifesto";
+import { Nav } from "./scenes/Nav";
+import { Work } from "./scenes/Work";
 import { colors } from "./typeScale";
 import { syncProxies } from "./useHitProxy";
 
@@ -28,6 +34,14 @@ function Ticker() {
 /** Last subscriber: runs after every scene transform of the frame is final. */
 function ProxySync() {
   useFrame(({ camera, size }) => syncProxies(camera as PerspectiveCamera, size.width, size.height));
+  return null;
+}
+
+/** Mounts after every scene resolved its Suspense: tells the loader the scene is built. */
+function Ready() {
+  useEffect(() => {
+    state.sceneReady = true;
+  }, []);
   return null;
 }
 
@@ -58,7 +72,16 @@ export function Stage({ caps }: { caps: Capabilities }) {
         <Suspense fallback={null}>
           <Environment />
           <GlassNull mobile={mobile} finePointer={caps.finePointer} />
+          <Dust mobile={mobile} />
           <Hero />
+          <Work mobile={mobile} finePointer={caps.finePointer} />
+          <Manifesto mobile={mobile} />
+          <Contact />
+          <Nav />
+          <Ready />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Loader />
         </Suspense>
         <ProxySync />
       </Canvas>

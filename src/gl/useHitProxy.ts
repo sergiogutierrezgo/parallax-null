@@ -55,13 +55,12 @@ export const syncProxies = (camera: PerspectiveCamera, w: number, h: number): vo
     const el = proxyEls.get(id);
     if (!el || !rect) return;
     el.classList.add("live");
-    const css = rect.visible ? `${rect.x.toFixed(1)}|${rect.y.toFixed(1)}|${rect.w.toFixed(1)}|${rect.h.toFixed(1)}` : "hidden";
+    // off-screen proxies stay focusable (keyboard users reach them; focus scrolls their scene in) but sit outside the viewport
+    const css = rect.visible ? `${rect.x.toFixed(1)}|${rect.y.toFixed(1)}|${rect.w.toFixed(1)}|${rect.h.toFixed(1)}` : "off";
     if (lastStyle.get(el) === css) return;
     lastStyle.set(el, css);
-    el.style.visibility = rect.visible ? "visible" : "hidden";
-    if (!rect.visible) return;
-    el.style.width = `${rect.w}px`;
-    el.style.height = `${rect.h}px`;
-    el.style.transform = `translate(${rect.x}px, ${rect.y}px)`;
+    el.style.width = rect.visible ? `${rect.w}px` : "8px";
+    el.style.height = rect.visible ? `${rect.h}px` : "8px";
+    el.style.transform = rect.visible ? `translate(${rect.x}px, ${rect.y}px)` : "translate(-10000px, 0)";
   });
 };
