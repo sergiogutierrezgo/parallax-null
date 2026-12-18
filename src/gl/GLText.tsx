@@ -3,6 +3,7 @@ import { Text } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
 import { Box3, Vector3, type Group, type Mesh } from "three";
+import { debugEnabled, pn } from "../core/debug";
 import { state } from "../core/store";
 import { clamp01, easeOut } from "./ease";
 import { colors, useTypeScale, type ColorToken } from "./typeScale";
@@ -113,6 +114,15 @@ export function GLText({ lines, step, scale = 1, color, align = "left", anchorY 
     state.textPending++;
     return () => {
       if (!ready.current) state.textPending--;
+    };
+  }, []);
+
+  useEffect(() => {
+    const g = group.current;
+    if (!debugEnabled || !g) return;
+    pn.textObjs.add(g);
+    return () => {
+      pn.textObjs.delete(g);
     };
   }, []);
 

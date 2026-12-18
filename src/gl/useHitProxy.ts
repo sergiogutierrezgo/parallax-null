@@ -1,6 +1,7 @@
 // Registers a GL object as a hit-proxy target and projects its bounds to screen px each frame (syncProxies).
 import { useEffect, type RefObject } from "react";
 import { Box3, Vector3, type Object3D, type PerspectiveCamera } from "three";
+import { debugEnabled, pn } from "../core/debug";
 import { proxyEls, proxyRects, proxyTargets, type ProxyRect } from "../core/proxies";
 
 export const useHitProxy = (id: string, ref: RefObject<Object3D | null>): void => {
@@ -17,7 +18,7 @@ const box = new Box3();
 const v = new Vector3();
 const lastStyle = new WeakMap<HTMLElement, string>();
 
-const project = (obj: Object3D, camera: PerspectiveCamera, w: number, h: number): ProxyRect | undefined => {
+export const project = (obj: Object3D, camera: PerspectiveCamera, w: number, h: number): ProxyRect | undefined => {
   const local = obj.userData.localBox as Box3 | undefined;
   if (local) box.copy(local);
   else box.setFromObject(obj);
@@ -63,4 +64,17 @@ export const syncProxies = (camera: PerspectiveCamera, w: number, h: number): vo
     el.style.height = rect.visible ? `${rect.h}px` : "8px";
     el.style.transform = rect.visible ? `translate(${rect.x}px, ${rect.y}px)` : "translate(-10000px, 0)";
   });
+  if (debugEnabled) {
+    pn.textRects = [...pn.textObjs].flatMap((o) => {
+      o.updateWorldMatrix(true, true);
+      const r = project(o, camera, w, h);
+      return r ? [r] : [];
+    });
+    const g = pn.glassObj;
+    if (g) {
+      g.updateWorldMatrix(true, false);
+      v.setFromMatrixPosition(g.matrixWorld).project(camera);
+      pn.glass = { x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h };
+    }
+  }
 };

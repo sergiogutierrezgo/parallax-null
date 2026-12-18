@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { CapsuleGeometry, TorusGeometry, type Group } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { debugEnabled, pn } from "../core/debug";
 import { state } from "../core/store";
 import { clamp01, easeOut } from "./ease";
 import { ANCHORS, poseAt, STOP_SCENE } from "./stops";
@@ -56,6 +57,14 @@ export function GlassNull({ mobile, low, finePointer }: { mobile: boolean; low: 
     return merged;
   }, []);
   useEffect(() => () => geometry.dispose(), [geometry]);
+
+  useEffect(() => {
+    if (!debugEnabled) return;
+    pn.glassObj = pose.current;
+    return () => {
+      pn.glassObj = null;
+    };
+  }, []);
 
   useFrame(({ clock }) => {
     const g = pose.current;

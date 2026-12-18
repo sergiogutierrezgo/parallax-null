@@ -31,6 +31,7 @@ export function Loader() {
   const fonts = useRef(0);
   const compiled = useRef(false);
   const t0 = useRef(performance.now());
+  const compiling = useRef(false);
   const shown = useRef(0);
   const label = useRef("");
   const exitAt = useRef(0);
@@ -53,10 +54,11 @@ export function Loader() {
     const t = (now - t0.current) / 1000;
 
     if (!exitAt.current) {
-      if (!compiled.current && state.sceneReady) {
+      if (!compiling.current && state.sceneReady) {
+        compiling.current = true;
         state.sceneReadyMs = now - t0.current;
-        gl.compile(scene, camera);
-        compiled.current = true;
+        // async (KHR_parallel_shader_compile where available): no long main-thread task
+        gl.compileAsync(scene, camera).then(() => { compiled.current = true; }, () => { compiled.current = true; });
       }
       const real = (fonts.current + (state.sceneReady ? 1 : 0) + (state.sceneReady && state.textPending === 0 ? 1 : 0) + (compiled.current ? 1 : 0)) / ITEMS;
       // the counter can never outrun the minimum duration

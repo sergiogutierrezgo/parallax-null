@@ -37,6 +37,8 @@ export const tickScroll = (timeMs: number): void => {
   else state.velocity = Math.abs(state.velocity) < 1e-3 ? 0 : state.velocity * Math.exp(-14 * dt);
   state.velocityN = clamp01(Math.abs(state.velocity) / 50);
   state.smoothProgress += (state.progress - state.smoothProgress) * (1 - Math.pow(1 - 0.025, dt * 60));
+  // the lerp is asymptotic: snap the last ~2 px so scenes, nav index and the hero pose actually arrive
+  if (Math.abs(state.progress - state.smoothProgress) < 0.0005) state.smoothProgress = state.progress;
   SCENE_IDS.forEach((id) => {
     const [a, b] = WINDOWS[id];
     state.smoothSection[id] = clamp01((state.smoothProgress - a) / (b - a));

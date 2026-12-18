@@ -54,6 +54,7 @@ test("tab reaches the 3 nav proxies with a visible outline over their GL text", 
 });
 
 test("scroll to the bottom and back restores the camera", async ({ page }) => {
+  test.setTimeout(60_000); // two 15 s smoothing waits under slow software GL
   await open(page, []);
   const cam = (): Promise<number[]> => page.evaluate(() => [...(window.__pn?.camera ?? [])]);
   const start = await cam();
